@@ -259,6 +259,32 @@ a.vrow:hover .varr{transform:translateX(6px)}
 
 footer{display:flex;justify-content:space-between;gap:12px;padding:16px 24px;border-top:1px solid #E2DFD8;background:#FCFBF9;color:var(--ink-3)}
 
+/* Developers: the 3-second intro and the credits under the cards */
+.intro{position:fixed;inset:0;z-index:20;display:grid;place-items:center;padding:24px 16px;overflow:auto;cursor:pointer;
+  background:repeating-linear-gradient(var(--page) 0 31px,var(--line) 31px 32px);animation:intro-out .45s var(--ease) 2.55s forwards}
+@keyframes intro-out{to{opacity:0;transform:translateY(-28px);visibility:hidden}}
+.intro-in{display:flex;flex-direction:column;align-items:center;gap:30px;text-align:center}
+.intro-note{font-size:22px;background:var(--mint)}
+.intro-for b{font:400 22px/1 var(--pixel);letter-spacing:.04em;color:var(--red);vertical-align:-2px}
+.intro-bar{position:relative;width:180px;height:4px;background:var(--line);overflow:hidden}
+.intro-bar::after{content:"";position:absolute;inset:0;background:var(--ink);transform-origin:left;animation:fill 2.5s linear both}
+@keyframes fill{from{transform:scaleX(0)}}
+.devs{display:flex;flex-wrap:wrap;justify-content:center;gap:32px}
+.dev{position:relative;display:flex;flex-direction:column;align-items:center;gap:8px;width:210px;padding:32px 18px 24px;background:#fff;
+  box-shadow:0 2px 0 #0001,0 22px 36px -22px #0008;transform:rotate(var(--r))}
+.dev .tape{top:-11px;left:50%;margin-left:-35px;transform:rotate(-4deg)}
+.dev-ini{--s:6px;font:400 44px/1 var(--pixel);padding:10px 20px 4px;margin-bottom:8px}
+.dev:hover .dev-ini{animation:wiggle .5s var(--spring)}
+.dev-name{font-size:26px;font-weight:600;letter-spacing:-.03em;line-height:1.1}
+.dev-roll{color:var(--ink-2)}
+.dev-dept{--s:5px;font-size:13px;padding:5px 12px;margin-top:6px}
+.credits{margin-top:96px;text-align:center}
+.credits .pick-lede{margin-top:4px}
+.credits .devs{margin-top:44px}
+/* Pops in as it scrolls into view (browsers without scroll animations just play it once). */
+.credits .dev{animation:pop .8s var(--spring) both;animation-timeline:view();animation-range:entry 5% cover 35%}
+.credits .dev + .dev{animation-range:entry 15% cover 45%}
+
 @media (max-width:820px){
   .page{margin:0;border:0;min-height:100vh}
   .nav-l .item:not(.on),.dots{display:none}
@@ -290,5 +316,7 @@ footer{display:flex;justify-content:space-between;gap:12px;padding:16px 24px;bor
   .pgrid{grid-template-columns:1fr;gap:48px}
   .polaroid{width:min(320px,82%);margin:0 auto}
   .meme1{right:-24px} .meme2{left:-24px}
+  .intro-in{gap:22px} .devs{gap:28px} .dev{padding:26px 18px 20px} .dev-ini{font-size:36px}
+  .credits{margin-top:72px}
 }
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}

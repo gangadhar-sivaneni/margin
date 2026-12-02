@@ -38,6 +38,29 @@ const SUB: Record<Role, string> = {
   faculty: "five lines. write them like it's the first day of term.",
 };
 
+// The two students who built Margin: shown in the intro and under the cards.
+const DEVS = [
+  { name: "Ramya Sri", roll: "2025005881", dept: "CSE Core", chip: "c-p", tape: "", r: "-3deg" },
+  { name: "Pranavi", roll: "2025011105", dept: "CSE Core", chip: "c-b", tape: " y", r: "2.5deg" },
+];
+const INTRO_MS = 3000;
+
+function Devs({ intro = false }) {
+  return (
+    <div className="devs">
+      {DEVS.map((d, i) => (
+        <div key={d.roll} className={`dev${intro ? " pop" : ""}`} style={{ "--r": d.r, "--d": 2 + i * 2 } as React.CSSProperties}>
+          <span className={`tape${d.tape}`} aria-hidden="true" />
+          <span className={`dev-ini zig ${d.chip}`} aria-hidden="true">{d.name[0]}</span>
+          <b className="dev-name">{d.name}</b>
+          <span className="mono dev-roll">Roll No. {d.roll}</span>
+          <span className="zig c-y dev-dept">{d.dept}</span>
+        </div>
+      ))}
+    </div>
+  );
+}
+
 // Cross-fade between screens where the browser supports view transitions.
 function go(update: () => void) {
   const run = () => { flushSync(update); window.scrollTo(0, 0); };
@@ -56,6 +79,7 @@ export default function Home() {
   const [saved, setSaved] = useState<{ no: string; row: Record<string, string>; image?: string } | null>(null);
   const [playing, setPlaying] = useState(false);
   const [lockLeft, setLockLeft] = useState(0); // seconds before the success sound may be stopped
+  const [intro, setIntro] = useState(true);
   const audio = useRef<HTMLAudioElement | null>(null);
   const ctx = useRef<AudioContext | null>(null);
   const dialog = useRef<HTMLDialogElement>(null);
@@ -67,6 +91,7 @@ export default function Home() {
   const written = fields.filter((f) => val(f.key).trim()).length;
 
   useEffect(() => { if (oops) dialog.current?.showModal(); }, [oops]);
+  useEffect(() => { const t = setTimeout(() => setIntro(false), INTRO_MS); return () => clearTimeout(t); }, []);
 
   // Success-sound countdown: 5, 4, 3, 2, 1, then the Stop button unlocks.
   useEffect(() => {
@@ -168,6 +193,17 @@ export default function Home() {
 
   return (
     <>
+      {intro && (
+        // Developers intro: shows for 3 seconds on every visit (tap to skip).
+        <div className="intro on" onClick={() => setIntro(false)}>
+          <div className="intro-in">
+            <span className="note pop intro-note" style={{ "--r": "-4deg" } as React.CSSProperties}>a project by</span>
+            <Devs intro />
+            <p className="mono rise intro-for" style={{ "--d": 7 } as React.CSSProperties}>for <b>MARGIN</b> · the college register</p>
+            <span className="intro-bar" aria-hidden="true" />
+          </div>
+        </div>
+      )}
       <Nav />
       <main>
         {view === "choose" && (
@@ -220,6 +256,12 @@ export default function Home() {
                     </span>
                   </button>
                 ))}
+              </div>
+
+              <div className="credits">
+                <span className="pick-title">made by</span>
+                <p className="pick-lede hand">the two CSE Core students who built this register ✿</p>
+                <Devs />
               </div>
             </div>
           </section>
