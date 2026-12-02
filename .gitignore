@@ -43,3 +43,5 @@ next-env.d.ts
 
 # generated from public/ by media.mjs
 /media.json
+
+/.vercel
