@@ -1,0 +1,640 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Margin — The College Register</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Jersey+10&family=Gochi+Hand&family=Inter:wght@400;500;600;700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --page:#F7F6F2; --line:#E6E3DC; --ink:#161616; --ink-2:#55524D; --ink-3:#9B978F;
+  --yellow:#F3C744; --green:#1FA463; --pink:#F2478A; --blue:#2B4FD8; --red:#E8572A;
+  --mint:#BEE7CF; --butter:#F7E6A6; --tape:rgba(184,200,240,.75); --tape-2:rgba(246,226,150,.8);
+  --pixel:"Jersey 10","Courier New",monospace; --hand:"Gochi Hand","Comic Sans MS",cursive;
+  --sans:"Inter",system-ui,sans-serif; --mono:"Space Mono",ui-monospace,monospace;
+  --spring:cubic-bezier(.34,1.56,.64,1); --ease:cubic-bezier(.2,.7,.1,1);
+  --col:250px; --gap:44px;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{-webkit-font-smoothing:antialiased}
+body{font-family:var(--sans);color:var(--ink);font-size:16px;line-height:1.5;background-color:#8E8E8E;
+  background-image:linear-gradient(#ffffff38 1px,transparent 1px),linear-gradient(90deg,#ffffff38 1px,transparent 1px);background-size:44px 44px}
+::selection{background:var(--yellow)}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;text-align:inherit}
+a{color:inherit}
+:focus-visible{outline:2px solid var(--blue);outline-offset:3px}
+.mono{font-family:var(--mono);font-size:11px;font-weight:700;letter-spacing:.1em;text-transform:uppercase}
+.hand{font-family:var(--hand)}
+
+/* Sheet of lined paper on the grid */
+.page{max-width:1080px;margin:28px auto;border:1px solid #CFCBC3;min-height:calc(100vh - 56px);display:flex;flex-direction:column;
+  background:repeating-linear-gradient(var(--page) 0 31px,var(--line) 31px 32px)}
+
+/* Nav */
+.nav{display:flex;align-items:stretch;justify-content:space-between;background:#FCFBF9;border-bottom:1px solid #E2DFD8;height:44px;position:sticky;top:0;z-index:5}
+.nav-l,.nav-r{display:flex;align-items:stretch}
+.logo{display:grid;place-items:center;width:44px}
+.logo i{width:20px;height:20px;border-radius:50%;background:var(--pink);display:grid;place-items:center;color:#fff;font:400 15px/1 var(--pixel);font-style:normal}
+.nav button{display:flex;align-items:center;gap:7px;padding:0 16px;transition:background .25s}
+.nav button:hover{background:#F1EEE7}
+.nav button.on,.navlink.on{background:var(--yellow)}
+.navlink{display:flex;align-items:center;padding:0 16px;text-decoration:none}
+.navlink[hidden]{display:none}
+.nav-r{align-items:center;gap:8px;padding-right:8px}
+.dots{display:flex;gap:6px}
+.dots span{width:18px;height:18px;border-radius:50%;border:1.5px solid var(--ink)}
+.box-btn{border:1.5px solid var(--ink);padding:5px 12px;background:#fff}
+
+main{flex:1}
+.view{display:none}
+.view.on{display:block}
+::view-transition-old(root),::view-transition-new(root){animation-duration:.3s}
+
+/* Pop-in motion, used everywhere */
+.pop{transform:rotate(var(--r,0deg))}
+.on .pop{animation:pop .7s var(--spring) both;animation-delay:calc(var(--d,0) * 70ms + 100ms)}
+@keyframes pop{from{opacity:0;transform:scale(.4) rotate(calc(var(--r,0deg) - 12deg))}}
+.on .rise{animation:rise .8s var(--ease) both;animation-delay:calc(var(--d,0) * 70ms + 100ms)}
+@keyframes rise{from{opacity:0;transform:translateY(16px)}}
+
+/* Stickers & tape */
+.tag{display:inline-block;padding:4px 10px;border-radius:6px;border:1.5px solid var(--ink);box-shadow:0 2px 0 var(--ink)}
+.note{display:inline-block;padding:5px 12px;font-family:var(--hand);font-size:15px;box-shadow:0 1px 2px #0002}
+.tape{position:absolute;width:70px;height:22px;background:var(--tape);z-index:2;pointer-events:none}
+.tape.y{background:var(--tape-2)}
+.zig{--s:7px;display:inline-block;padding:7px 16px;font-weight:600;font-size:15px;
+  mask:conic-gradient(from -135deg at right,#0000,#000 1deg 89deg,#0000 90deg) 100% 50%/51% var(--s) repeat-y,
+       conic-gradient(from 45deg at left,#0000,#000 1deg 89deg,#0000 90deg) 0 50%/51% var(--s) repeat-y}
+.c-y{background:var(--yellow)} .c-g{background:var(--green);color:#fff} .c-p{background:var(--pink);color:#fff} .c-b{background:var(--blue);color:#fff}
+
+/* Hero */
+.hero{text-align:center;padding:64px 24px 40px;position:relative}
+.myname{font-size:15px;display:inline-block;position:relative}
+.myname svg{display:block;margin:0 auto}
+.name-wrap{position:relative;display:inline-block;margin:14px 0 10px}
+.wordmark{position:relative;display:inline-block;padding:10px 34px 4px;font:400 clamp(84px,13vw,150px)/.9 var(--pixel);letter-spacing:.02em}
+.wordmark::before{content:"";position:absolute;inset:0;border:2.5px solid var(--red);border-radius:3px;transform:rotate(-1deg)}
+.on .wordmark::before{animation:draw 1s var(--ease) .15s both}
+@keyframes draw{from{clip-path:inset(0 100% 100% 0)}50%{clip-path:inset(0 0 100% 0)}to{clip-path:inset(0)}}
+.name-wrap .t1{position:absolute;left:-70px;top:-14px;--r:-6deg;background:var(--mint)}
+.name-wrap .t2{position:absolute;right:-74px;top:-10px;--r:5deg;background:var(--butter)}
+.name-wrap .n1{position:absolute;left:-104px;bottom:-34px;--r:-3deg;background:var(--yellow)}
+.name-wrap .n2{position:absolute;right:-96px;bottom:-30px;--r:4deg;background:var(--mint)}
+.arrow{position:absolute;width:30px;height:24px;fill:none;stroke:var(--ink);stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
+.arrow.a1{left:-14px;bottom:-12px}
+.arrow.a2{right:-10px;bottom:-10px;transform:scaleX(-1)}
+.status{display:flex;justify-content:center;align-items:center;gap:8px;margin-top:20px;color:var(--ink-2)}
+.status i{width:8px;height:8px;border-radius:50%;background:var(--blue);animation:blink 1.6s ease-in-out infinite}
+@keyframes blink{50%{opacity:.25}}
+.headline{font-weight:600;font-size:clamp(28px,3.6vw,40px);line-height:1.18;letter-spacing:-.025em;margin-top:44px}
+.ico{display:inline-grid;place-items:center;width:.95em;height:.95em;border-radius:50%;vertical-align:-.12em;font-size:.8em;color:#fff}
+.ico.g{background:radial-gradient(circle,#fff 0 26%,var(--green) 28%)} .ico.p{background:none;color:var(--pink);font-size:1em}
+.btn{display:inline-flex;align-items:center;gap:12px;background:var(--ink);color:#fff;padding:9px 16px 9px 9px;text-decoration:none;margin-top:28px;transition:transform .3s var(--spring)}
+.btn .sq{width:22px;height:22px;background:var(--blue);display:grid;place-items:center;font-size:12px;transition:transform .5s var(--spring)}
+.btn:hover{transform:translateY(-2px) rotate(-1deg)}
+.btn:hover .sq{transform:rotate(90deg)}
+.avatar{position:absolute;width:42px;height:42px;border-radius:50%;border:2.5px solid var(--red);background:#fff;display:grid;place-items:center;font-size:20px;animation:bob 4s ease-in-out infinite}
+.avatar.v1{left:9%;top:52%} .avatar.v2{right:10%;top:58%;animation-delay:-2s}
+@keyframes bob{50%{transform:translateY(-8px) rotate(4deg)}}
+
+.divider{display:block;width:100%;height:40px;margin-top:20px}
+.divider path{fill:none;stroke:#B9B5AD;stroke-width:1.2}
+
+/* Role picking */
+.pick{padding:10px 48px 72px;position:relative}
+.side-note{position:absolute;left:56px;top:-6px;font-size:15px;color:var(--ink-2)}
+.pick-title{display:block;width:max-content;margin:24px auto 18px;border:1.5px solid var(--ink);padding:3px 12px;font-size:19px;font-weight:500;background:#fff;box-shadow:2px 2px 0 var(--ink)}
+.pick-lede{font-size:clamp(20px,2.3vw,25px);line-height:1.45;text-align:center;max-width:560px;margin:0 auto}
+.folders{display:grid;grid-template-columns:1fr 1fr;gap:28px;margin-top:56px}
+.folder{position:relative;display:block;width:100%;transition:transform .5s var(--spring)}
+.folder:hover,.folder:focus-visible{transform:translateY(-6px) rotate(-.6deg)}
+.folder + .folder:hover{transform:translateY(-6px) rotate(.6deg)}
+.ftab{display:inline-flex;align-items:center;gap:8px;height:34px;padding:0 34px 0 16px;color:#fff;clip-path:polygon(0 0,calc(100% - 22px) 0,100% 100%,0 100%);transition:padding .4s var(--spring)}
+.folder:hover .ftab{padding-right:48px}
+.fbody{display:flex;flex-direction:column;gap:14px;padding:28px 28px 30px;min-height:380px;position:relative}
+.folder .tape{top:-10px;right:30px;transform:rotate(4deg)}
+.f-student .ftab{background:var(--blue)} .f-student .fbody{background:#1B1A19;color:#fff}
+.f-faculty .ftab{background:var(--ink)} .f-faculty .fbody{background:var(--yellow)}
+.fname{font-size:clamp(44px,5vw,58px);font-weight:600;letter-spacing:-.035em;line-height:1}
+.fdesc{max-width:330px;opacity:.75;font-size:15px}
+.link{display:inline-flex;gap:6px;width:max-content;border-bottom:1.5px solid currentColor;padding-bottom:2px}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:auto;padding-top:20px}
+.folder:hover .zig{animation:wiggle .5s var(--spring) both;animation-delay:calc(var(--i) * 40ms)}
+@keyframes wiggle{40%{transform:translateY(-5px) rotate(-3deg)}}
+
+/* Sheet */
+.sheet{padding:40px 48px 72px}
+.sheet-top{display:flex;justify-content:space-between;align-items:center;margin-bottom:28px}
+.back{display:inline-flex;gap:8px;align-items:center;padding:6px 10px;border:1.5px solid var(--ink);background:#fff;box-shadow:2px 2px 0 var(--ink);transition:transform .2s,box-shadow .2s}
+.back:hover{transform:translate(-1px,-1px);box-shadow:3px 3px 0 var(--ink)}
+.count{--r:3deg;font-size:18px;background:var(--mint);padding:4px 12px;box-shadow:0 1px 3px #0002;transform:rotate(var(--r));transition:background .3s}
+.count.full{background:var(--yellow)}
+.card{position:relative;background:#fff;border-top:6px solid var(--rc);box-shadow:0 1px 0 #D8D4CC,0 18px 40px -24px #0004;padding:44px 48px 40px;transition:border-color .4s}
+.card .tape.t-a{top:-14px;right:40px;transform:rotate(6deg)}
+.card .tape.t-b{bottom:-10px;left:-18px;transform:rotate(-40deg)}
+.student{--rc:var(--blue)} .faculty{--rc:var(--ink)}
+.card-head{padding-bottom:32px}
+.card-head h1{font-size:clamp(36px,4.4vw,52px);font-weight:600;letter-spacing:-.035em;line-height:1}
+.card-head p{font-family:var(--hand);font-size:19px;color:var(--ink-2);margin-top:10px}
+
+.rows{list-style:none;position:relative}
+.rows[hidden]{display:none}
+/* notebook margin: double pink rule */
+.rows::after{content:"";position:absolute;top:0;bottom:0;left:calc(var(--col) + var(--gap)/2 - 2px);width:5px;border-left:1px solid #F2A0B8;border-right:1px solid #F2A0B8;transform-origin:top}
+.row{position:relative;display:grid;grid-template-columns:var(--col) 1fr;column-gap:var(--gap);padding:22px 0 18px}
+.row::before{content:"";position:absolute;top:0;left:0;right:0;border-top:1.5px dashed #DAD6CE;transform-origin:left}
+.side{display:flex;gap:12px;align-items:center;align-self:start;padding-top:6px;cursor:pointer}
+.side .n{--s:5px;min-width:30px;text-align:center;padding:3px 6px;font-size:11px;transition:transform .4s var(--spring)}
+.side .h{font-size:12px;color:var(--ink-2);transition:color .3s;line-height:1.35}
+.row:focus-within .n{transform:rotate(-8deg) scale(1.12)}
+.row:focus-within .h{color:var(--ink)}
+.field{position:relative}
+.field input,.field textarea{display:block;width:100%;border:0;background:none;outline:none;font-family:var(--hand);font-size:27px;line-height:1.3;color:var(--ink);padding:0 0 8px;resize:none;field-sizing:content}
+.field textarea{min-height:calc(2lh + 8px)}
+.field ::placeholder{color:#C4C0B8}
+.line{display:block;height:2px;background:#E6E3DC;position:relative;overflow:hidden}
+.line::after{content:"";position:absolute;inset:0;background:var(--rc);transform:scaleX(0);transform-origin:left;transition:transform .55s var(--ease)}
+.field:focus-within .line::after{transform:scaleX(1)}
+.row.invalid .line::after{background:var(--pink);transform:scaleX(1)}
+.err{display:none;width:max-content;margin-top:10px;font-family:var(--hand);font-size:16px;background:var(--pink);color:#fff;padding:2px 10px;--r:-2deg;transform:rotate(var(--r))}
+.row.invalid .err{display:block;animation:pop .5s var(--spring) both}
+.row.flash .field{animation:nudge .45s var(--ease)}
+@keyframes nudge{25%{transform:translateX(-7px)}50%{transform:translateX(6px)}75%{transform:translateX(-2px)}}
+
+.submit-row{display:grid;grid-template-columns:var(--col) 1fr;column-gap:var(--gap);align-items:center;border-top:1.5px solid var(--ink);padding-top:26px;margin-top:6px}
+.submit-row .hand{font-size:18px;color:var(--ink-2)}
+.submit{justify-self:start;display:inline-flex;align-items:center;gap:12px;background:var(--ink);color:#fff;padding:10px 18px 10px 10px;transition:transform .3s var(--spring)}
+.submit .sq{width:26px;height:26px;background:var(--rc);display:grid;place-items:center;font-size:13px;transition:transform .5s var(--spring)}
+.faculty .submit .sq{background:var(--yellow);color:var(--ink)}
+.submit:hover{transform:translateY(-2px) rotate(-1deg)}
+.submit:hover .sq{transform:rotate(90deg)}
+.submit.loading{cursor:progress}
+.submit.loading .sq{animation:spin .8s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+
+/* Done */
+.done{padding:64px 48px 88px;display:grid;grid-template-columns:1fr 1fr;gap:56px;align-items:start;position:relative}
+.done h1{font:400 clamp(70px,9vw,112px)/.9 var(--pixel);letter-spacing:.01em}
+.done .thanks{font-size:clamp(26px,3vw,34px);margin-top:18px;line-height:1.2}
+.done .thanks b{color:var(--red);font-weight:400}
+.done p.sub{color:var(--ink-2);margin-top:16px;max-width:380px}
+.stamp{display:inline-flex;flex-direction:column;align-items:center;margin-top:28px;padding:10px 18px;border:2px solid var(--red);outline:1px solid var(--red);outline-offset:-6px;color:var(--red);--r:-7deg;transform:rotate(var(--r));mix-blend-mode:multiply}
+.stamp b{font:400 28px/1 var(--pixel);letter-spacing:.12em}
+.on .stamp{animation:stamp .6s cubic-bezier(.3,1.5,.5,1) .5s both}
+@keyframes stamp{from{opacity:0;transform:rotate(-18deg) scale(2)}}
+.again{margin-top:32px}
+.sticky{position:relative;background:var(--butter);padding:30px 28px 24px;box-shadow:0 1px 0 #0001,0 20px 30px -20px #0005;--r:1.5deg}
+.sticky .tape{top:-12px;left:50%;margin-left:-35px;transform:rotate(-3deg)}
+.sticky h2{font-family:var(--hand);font-weight:400;font-size:22px;margin-bottom:10px}
+.receipt div{padding:9px 0;border-bottom:1.5px dashed #0000002a}
+.receipt dt{color:#0008}
+.receipt dd{font-family:var(--hand);font-size:22px;line-height:1.25}
+.confetti{position:absolute;font-size:26px;pointer-events:none}
+
+/* View: everyone list */
+.vwrap{padding:56px 48px 80px}
+.vhead{display:flex;justify-content:space-between;align-items:flex-end;gap:32px;flex-wrap:wrap}
+.vhead .note{background:var(--mint);--r:-3deg}
+.vhead h1{font:400 clamp(64px,9vw,110px)/.9 var(--pixel);margin-top:16px}
+.vhead p{font-family:var(--hand);font-size:20px;color:var(--ink-2);margin-top:8px}
+.stats{display:flex;gap:10px}
+.stat{background:#fff;border:1.5px solid var(--ink);box-shadow:2px 2px 0 var(--ink);padding:8px 14px;text-align:center}
+.stat b{display:block;font:400 36px/1 var(--pixel)}
+.vtools{display:flex;justify-content:space-between;gap:16px;align-items:center;margin:44px 0 16px;flex-wrap:wrap}
+.filters{display:flex;gap:8px}
+.filters button{border:1.5px solid var(--ink);border-radius:999px;padding:6px 14px;background:#fff;transition:background .25s,color .25s}
+.filters button[aria-pressed="true"]{background:var(--ink);color:#fff}
+.filters i{font-style:normal;opacity:.55;margin-left:6px}
+.search{display:flex;align-items:center;gap:8px;border-bottom:2px solid var(--ink);padding:0 4px;min-width:280px}
+.search input{border:0;background:none;outline:none;font:22px var(--hand);width:100%;color:var(--ink)}
+.vtable{background:#fff;border-top:6px solid var(--ink);box-shadow:0 1px 0 #D8D4CC,0 18px 40px -24px #0004}
+.vrow{display:grid;grid-template-columns:80px 1.6fr 120px 1.4fr 1fr 90px 24px;gap:16px;align-items:center;padding:16px 24px;border-bottom:1.5px dashed #E2DFD8;text-decoration:none;color:inherit;transition:background .2s}
+.vth{color:var(--ink-3);border-bottom:1.5px solid var(--ink);padding-top:14px;padding-bottom:12px}
+a.vrow:hover{background:#FFF8DE}
+a.vrow>.mono{color:var(--ink-3)}
+.vname{font-weight:600;font-size:17px;letter-spacing:-.01em}
+.vdep,.vplace{color:var(--ink-2);font-size:14px}
+.vchip{font-size:12px;padding:4px 12px}
+.varr{transition:transform .35s var(--spring)}
+a.vrow:hover .varr{transform:translateX(6px)}
+.empty{padding:44px;text-align:center;font-family:var(--hand);font-size:22px;color:var(--ink-2)}
+
+/* View: one person (the only place cats live) */
+.pwrap{padding:40px 48px 88px}
+.ptop{display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap;margin-bottom:56px}
+.ptop .meta{color:var(--ink-3)}
+.pnav{display:flex;gap:8px}
+.pgrid{display:grid;grid-template-columns:380px 1fr;gap:72px;align-items:start}
+.polaroid{position:relative;background:#fff;padding:14px 14px 0;box-shadow:0 2px 0 #0001,0 24px 40px -24px #0006;--r:-2.5deg}
+.polaroid .tape{top:-12px;left:50%;margin-left:-35px;transform:rotate(-4deg)}
+.photo{position:relative;aspect-ratio:1;background:var(--butter);overflow:hidden;display:grid;place-items:center}
+.photo img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity .5s}
+.photo.ready img{opacity:1}
+.loader{font-family:var(--hand);font-size:20px;display:flex;flex-direction:column;align-items:center;gap:4px;color:var(--ink-2)}
+.loader span{font-size:52px;animation:bob 1.2s ease-in-out infinite}
+.photo.ready .loader{display:none}
+.polaroid figcaption{font-family:var(--hand);font-size:22px;text-align:center;padding:14px 0 18px}
+.meme1{position:absolute;right:-58px;top:44px;--r:8deg;background:var(--pink);color:#fff}
+.meme2{position:absolute;left:-40px;bottom:72px;--r:-7deg;background:var(--mint)}
+.pinfo h1{font-size:clamp(40px,5vw,60px);font-weight:600;letter-spacing:-.035em;line-height:1;margin:18px 0 10px}
+.pinfo .from{font-family:var(--hand);font-size:22px;color:var(--ink-2)}
+.pinfo .rows{margin-top:36px;--col:210px;--gap:40px}
+.pval{font-family:var(--hand);font-size:25px;line-height:1.3}
+
+footer{display:flex;justify-content:space-between;gap:12px;padding:16px 24px;border-top:1px solid #E2DFD8;background:#FCFBF9;color:var(--ink-3)}
+
+@media (max-width:820px){
+  .page{margin:0;border:0;min-height:100vh}
+  .nav-l button:not(.on),.dots{display:none}
+  .hero{padding:52px 16px 32px}
+  .name-wrap .t1{left:-12px;top:-26px} .name-wrap .t2{right:-12px;top:-24px}
+  .name-wrap .n1{left:-8px;bottom:-34px} .name-wrap .n2{right:-8px;bottom:-32px}
+  .arrow,.avatar{display:none}
+  .page{overflow-x:clip}
+  .wordmark{font-size:min(84px,19vw);padding:8px 16px 2px}
+  .status{margin-top:36px}
+  .pick,.sheet{padding-left:16px;padding-right:16px}
+  .side-note{left:16px}
+  .folders{grid-template-columns:1fr;gap:36px}
+  .fbody{min-height:0}
+  .card{padding:32px 18px 28px}
+  .card-head,.row,.submit-row{grid-template-columns:1fr}
+  .rows::after{display:none}
+  .row{row-gap:8px;padding:18px 0 14px}
+  .side{padding-top:0}
+  .submit-row{row-gap:14px}
+  .submit{justify-self:stretch}
+  .done{grid-template-columns:1fr;padding:48px 16px 72px;gap:40px}
+  footer{flex-direction:column;gap:2px}
+  .vwrap,.pwrap{padding-left:16px;padding-right:16px}
+  .vth{display:none}
+  .vrow{grid-template-columns:1fr auto auto;padding:14px}
+  a.vrow>.mono,.vdep,.vplace{display:none}
+  .search{min-width:0;flex:1 1 100%}
+  .pgrid{grid-template-columns:1fr;gap:48px}
+  .polaroid{width:min(320px,82%);margin:0 auto}
+  .meme1{right:-24px} .meme2{left:-24px}
+}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="page">
+  <nav class="nav">
+    <div class="nav-l">
+      <a class="logo" href="#" data-home aria-label="Margin home"><i>m</i></a>
+      <button class="mono on" data-home>★ Register</button>
+      <a class="mono navlink" href="#view" data-viewnav hidden>👀 Everyone</a>
+    </div>
+    <div class="nav-r">
+      <div class="dots" aria-hidden="true"><span style="background:var(--yellow)"></span><span style="background:var(--pink)"></span><span style="background:var(--green)"></span></div>
+      <span class="mono box-btn" id="today"></span>
+    </div>
+  </nav>
+
+  <main>
+    <!-- 1 · Choose -->
+    <section class="view on" id="choose">
+      <div class="hero">
+        <span class="avatar v1" aria-hidden="true">🎓</span>
+        <span class="avatar v2" aria-hidden="true">📚</span>
+        <div class="myname hand pop" style="--d:0">welcome to
+          <svg width="44" height="8" viewBox="0 0 44 8" fill="none" stroke="#161616" stroke-width="1.3" stroke-linecap="round"><path d="M2 3c8-2 30-2 40 0M6 6c8-1 24-1 32 0"/></svg>
+        </div><br>
+        <div class="name-wrap">
+          <span class="tag mono pop t1" style="--d:3">Students</span>
+          <span class="tag mono pop t2" style="--d:4">Faculty</span>
+          <h1 class="wordmark">MARGIN</h1>
+          <svg class="arrow a1" viewBox="0 0 30 24"><path d="M3 22C9 19 15 14 22 6M16 6h6v6"/></svg>
+          <svg class="arrow a2" viewBox="0 0 30 24"><path d="M3 22C9 19 15 14 22 6M16 6h6v6"/></svg>
+          <span class="note pop n1" style="--d:5">the college register</span>
+          <span class="note pop n2" style="--d:6">vol. I · 2026</span>
+        </div>
+        <p class="mono status rise" style="--d:6"><i></i> Open for new entries this term</p>
+        <h2 class="headline rise" style="--d:7">A register for everyone <span class="ico g"></span><br>who makes a college. <span class="ico p">✿</span></h2>
+        <a class="btn mono rise" style="--d:8" href="#pick"><span class="sq">↓</span> Pick your side</a>
+      </div>
+
+      <svg class="divider" viewBox="0 0 1080 40" preserveAspectRatio="none"><path d="M0 38C300 4 780 4 1080 38"/></svg>
+
+      <div class="pick" id="pick">
+        <span class="side-note hand">pick one!</span>
+        <span class="pick-title">who are you?</span>
+        <p class="pick-lede hand">Two kinds of people sign this register. Pick yours, then write a few honest lines about yourself ✏️</p>
+        <div class="folders">
+          <button class="folder f-student" data-role="student">
+            <span class="ftab mono">✦ Student</span>
+            <span class="fbody">
+              <span class="tape" aria-hidden="true"></span>
+              <span class="mono">● 6 lines · about 3 min</span>
+              <span class="fname">Student</span>
+              <span class="fdesc">Where you're from, what you love doing, and what you hope education will give you.</span>
+              <span class="link mono">Start writing ↗</span>
+              <span class="chips">
+                <span class="zig c-y" style="--i:0">Name</span><span class="zig c-g" style="--i:1">Place</span><span class="zig c-p" style="--i:2">Department</span>
+                <span class="zig c-b" style="--i:3">Hobby</span><span class="zig c-y" style="--i:4">Aspiration</span><span class="zig c-g" style="--i:5">Expectations</span>
+              </span>
+            </span>
+          </button>
+          <button class="folder f-faculty" data-role="faculty">
+            <span class="ftab mono">✦ Faculty</span>
+            <span class="fbody">
+              <span class="tape y" aria-hidden="true"></span>
+              <span class="mono">● 5 lines · about 2 min</span>
+              <span class="fname">Faculty</span>
+              <span class="fdesc">Your background, your role, and the department you shape every single term.</span>
+              <span class="link mono">Start writing ↗</span>
+              <span class="chips">
+                <span class="zig c-b" style="--i:0">Name</span><span class="zig c-p" style="--i:1">Place</span><span class="zig c-g" style="--i:2">Education</span>
+                <span class="zig c-b" style="--i:3">Role</span><span class="zig c-p" style="--i:4">Department</span>
+              </span>
+            </span>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- 2 · Sheet -->
+    <section class="view" id="sheet"><div class="sheet student" id="sheetRoot">
+      <div class="sheet-top">
+        <button class="back mono" data-home>← Back</button>
+        <span class="count hand" id="count" aria-live="polite"></span>
+      </div>
+      <div class="card">
+        <span class="tape t-a" aria-hidden="true"></span>
+        <span class="tape y t-b" aria-hidden="true"></span>
+        <div class="card-head">
+          <h1 id="sheetTitle"></h1><p id="sheetSub"></p>
+        </div>
+        <form id="form" novalidate>
+          <div id="lists"></div>
+          <div class="submit-row">
+            <span class="hand">every line is needed ✓</span>
+            <button class="submit mono" type="submit"><span class="sq">✎</span><span id="submitLabel">Sign the register</span></button>
+          </div>
+        </form>
+      </div>
+    </div></section>
+
+    <!-- 3 · Done -->
+    <section class="view" id="done"><div class="done">
+      <span class="confetti pop" style="left:6%;top:30px;--d:8;--r:-10deg;color:var(--pink)">✿</span>
+      <span class="confetti pop" style="left:44%;top:60px;--d:9;--r:10deg;color:var(--green)">●</span>
+      <span class="confetti pop" style="right:6%;top:24px;--d:10;--r:15deg;color:var(--blue)">★</span>
+      <span class="confetti pop" style="right:40%;bottom:40px;--d:11;color:var(--yellow)">◆</span>
+      <div>
+        <h1 class="rise">SIGNED!</h1>
+        <p class="thanks hand rise" style="--d:1">thanks, <b id="doneName"></b> — you're in the register.</p>
+        <p class="sub rise" style="--d:2">Your lines now sit alongside everyone else's who makes this place what it is.</p>
+        <div class="stamp"><b>ENTERED</b><span class="mono" id="entryNo"></span></div><br>
+        <button class="btn mono again rise" style="--d:3" data-again><span class="sq">✎</span> Write another entry</button>
+      </div>
+      <div class="sticky pop" style="--d:4">
+        <span class="tape" aria-hidden="true"></span>
+        <h2>your entry ↓</h2>
+        <dl class="receipt" id="receipt"></dl>
+      </div>
+    </div></section>
+    <!-- 4 · /view — everyone (no photos here) -->
+    <section class="view" id="list"><div class="vwrap">
+      <div class="vhead">
+        <div>
+          <span class="note pop">psst… you found the secret page</span>
+          <h1>THE REGISTER</h1>
+          <p>everyone who's signed so far. tap a row to meet them 👀</p>
+        </div>
+        <div class="stats mono">
+          <div class="stat"><b id="sAll"></b>entries</div>
+          <div class="stat"><b id="sStu"></b>students</div>
+          <div class="stat"><b id="sFac"></b>faculty</div>
+        </div>
+      </div>
+      <div class="vtools">
+        <div class="filters mono">
+          <button data-filter="all" aria-pressed="true">All<i id="cAll"></i></button>
+          <button data-filter="student" aria-pressed="false">Students<i id="cStu"></i></button>
+          <button data-filter="faculty" aria-pressed="false">Faculty<i id="cFac"></i></button>
+        </div>
+        <label class="search"><span aria-hidden="true">🔍</span><input id="q" placeholder="find someone…" aria-label="Search by name, department or place"></label>
+      </div>
+      <div class="vtable">
+        <div class="vrow vth mono"><span>No.</span><span>Name</span><span>Role</span><span>Department</span><span>Place</span><span>Signed</span><span></span></div>
+        <div id="vrows"></div>
+        <p class="empty" id="empty" hidden>no one by that name… yet 👀</p>
+      </div>
+    </div></section>
+
+    <!-- 5 · /view/[id] — one person, cat included -->
+    <section class="view" id="person"><div class="pwrap">
+      <div class="ptop">
+        <a class="back mono" href="#view">← All entries</a>
+        <span class="mono meta" id="pMeta"></span>
+        <div class="pnav"><a class="back mono" id="pPrev">← Prev</a><a class="back mono" id="pNext">Next →</a></div>
+      </div>
+      <div class="pgrid">
+        <figure class="polaroid pop">
+          <span class="tape" aria-hidden="true"></span>
+          <div class="photo" id="photo"></div>
+          <figcaption id="pCap"></figcaption>
+          <span class="note meme1 pop" style="--d:3">100% real photo ✓</span>
+          <span class="note meme2 pop" style="--d:4" id="pMeme"></span>
+        </figure>
+        <div class="pinfo">
+          <span class="zig vchip" id="pRole"></span>
+          <h1 id="pName"></h1>
+          <p class="from" id="pFrom"></p>
+          <ol class="rows" id="pRows"></ol>
+        </div>
+      </div>
+    </div></section>
+  </main>
+
+  <footer class="mono"><span>Margin — the college register</span><span>Entries are stored privately ♥</span></footer>
+</div>
+
+<script>
+const FIELDS = {
+  student: [
+    ["name","Name","text","Your full name"],
+    ["place","Place","text","Town or city"],
+    ["department","Department","text","e.g. Computer Science"],
+    ["hobby","Hobby","text","What you do for joy"],
+    ["aspiration","Aspiration","area","Where you want to be, and why"],
+    ["expectations","Expectations from Education","area","What should college give you?"],
+  ],
+  faculty: [
+    ["name","Name","text","Your full name"],
+    ["place","Place","text","Town or city"],
+    ["education","Educational Background","area","Degrees, institutions, research"],
+    ["role","Role in College / University","text","e.g. Associate Professor"],
+    ["department","Department","text","e.g. Mechanical Engineering"],
+  ],
+};
+const COPY = {
+  student: ["Student", "six lines. write them like you're meeting a new classmate."],
+  faculty: ["Faculty", "five lines. write them like it's the first day of term."],
+};
+const CHIP = ["c-y","c-g","c-p","c-b"];
+const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
+const go = fn => document.startViewTransition ? document.startViewTransition(fn) : fn();
+const esc = s => s.replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+let role = "student";
+
+// Design mock data — the real build reads these rows from Supabase.
+const entries = [
+  {id:8,role:"faculty",created_at:"2026-12-01",name:"Dr. Lakshmi Prasad",place:"Nellore",education:"PhD Physics, IISc Bangalore",role_title:"Assistant Professor",department:"Physics"},
+  {id:7,role:"student",created_at:"2026-11-30",name:"Fatima Sheikh",place:"Hyderabad",department:"AI & Data Science",hobby:"Reading manga",aspiration:"Build an AI tutor for kids in Telugu",expectations:"Real projects, not just exams"},
+  {id:6,role:"student",created_at:"2026-11-29",name:"Karthik Nayak",place:"Karimnagar",department:"Mechanical",hobby:"Restoring old bikes",aspiration:"Design EV drivetrains",expectations:"Lab time and good mentors"},
+  {id:5,role:"faculty",created_at:"2026-11-27",name:"Prof. Suresh Kumar",place:"Guntur",education:"M.Tech JNTU, PhD Osmania University",role_title:"Head of Department",department:"Mechanical"},
+  {id:4,role:"student",created_at:"2026-11-26",name:"Sneha Reddy",place:"Vijayawada",department:"Information Technology",hobby:"Kuchipudi dance",aspiration:"Become a product designer",expectations:"Confidence to speak up"},
+  {id:3,role:"student",created_at:"2026-11-24",name:"Rahul Varma",place:"Warangal",department:"ECE",hobby:"Gully cricket",aspiration:"Work on satellite systems at ISRO",expectations:"Strong fundamentals"},
+  {id:2,role:"faculty",created_at:"2026-11-22",name:"Dr. Meera Iyer",place:"Chennai",education:"PhD Computer Science, IIT Madras",role_title:"Associate Professor",department:"Computer Science"},
+  {id:1,role:"student",created_at:"2026-11-20",name:"Ananya Rao",place:"Hyderabad",department:"Computer Science",hobby:"Sketching old buildings",aspiration:"Build tools that help small towns",expectations:"Room to fail and try again"},
+];
+const MEMES = ["certified legend","main character energy","no thoughts, just vibes","chief snack officer","powered by chai","professional overthinker","touch grass? never","404: sleep not found"];
+const no = id => "No. " + String(id).padStart(4, "0");
+const day = d => new Date(d).toLocaleDateString("en-GB",{day:"numeric",month:"short"});
+const first = n => n.replace(/^(dr|prof|mr|mrs|ms)\.?\s+/i, "").split(" ")[0];
+const val = (p, k) => p[k === "role" ? "role_title" : k];
+let filter = "all";
+
+function renderList() {
+  const q = $("#q").value.trim().toLowerCase();
+  const n = r => entries.filter(e => e.role === r).length;
+  $("#sAll").textContent = $("#cAll").textContent = entries.length;
+  $("#sStu").textContent = $("#cStu").textContent = n("student");
+  $("#sFac").textContent = $("#cFac").textContent = n("faculty");
+  $$("[data-filter]").forEach(b => b.setAttribute("aria-pressed", b.dataset.filter === filter));
+  const rows = entries.filter(e => (filter === "all" || e.role === filter) && `${e.name} ${e.department} ${e.place}`.toLowerCase().includes(q));
+  $("#vrows").innerHTML = rows.map(e => `<a class="vrow" href="#view/${e.id}">
+    <span class="mono">${no(e.id)}</span><span class="vname">${esc(e.name)}</span>
+    <span><span class="zig vchip ${e.role === "student" ? "c-b" : "c-y"}">${e.role === "student" ? "Student" : "Faculty"}</span></span>
+    <span class="vdep">${esc(e.department)}</span><span class="vplace">${esc(e.place)}</span>
+    <span class="mono">${day(e.created_at)}</span><span class="varr">→</span></a>`).join("");
+  $("#empty").hidden = rows.length > 0;
+}
+$$("[data-filter]").forEach(b => b.onclick = () => { filter = b.dataset.filter; renderList(); });
+$("#q").oninput = renderList;
+
+function renderPerson(p) {
+  const i = entries.indexOf(p), f = first(p.name);
+  $("#pMeta").textContent = `${no(p.id)} · signed ${day(p.created_at)}`;
+  $("#pPrev").href = "#view/" + entries[(i - 1 + entries.length) % entries.length].id;
+  $("#pNext").href = "#view/" + entries[(i + 1) % entries.length].id;
+  $("#pRole").textContent = p.role === "student" ? "Student" : "Faculty";
+  $("#pRole").className = "zig vchip " + (p.role === "student" ? "c-b" : "c-y");
+  $("#pName").textContent = p.name;
+  $("#pFrom").textContent = `from ${p.place} · ${p.department}`;
+  $("#pCap").textContent = `this is ${f}. probably.`;
+  $("#pMeme").textContent = MEMES[p.id % MEMES.length];
+  $("#pRows").innerHTML = FIELDS[p.role].map(([k, label], j) => `<li class="row">
+    <span class="side mono"><span class="n zig ${CHIP[j % 4]}">${String(j + 1).padStart(2, "0")}</span><span class="h">${label}</span></span>
+    <div class="pval">${esc(val(p, k))}</div></li>`).join("");
+  // A cat meme with their first name on it; falls back to an emoji if offline.
+  const photo = $("#photo"), img = new Image();
+  photo.className = "photo";
+  photo.innerHTML = `<div class="loader"><span>🐈</span>summoning a cat…</div>`;
+  img.alt = `A cat standing in for ${f}`;
+  img.onload = () => photo.classList.add("ready");
+  img.onerror = () => photo.querySelector(".loader").innerHTML = "<span>😿</span>cat.exe not found";
+  img.src = `https://cataas.com/cat/says/${encodeURIComponent(f)}?fontSize=48&fontColor=white&width=600&height=600&t=${p.id}`;
+  photo.prepend(img);
+}
+
+function route() {
+  const m = location.hash.match(/^#view(?:\/(\d+))?$/);
+  $("[data-viewnav]").hidden = !m;
+  $$(".nav [data-home], .nav [data-viewnav]").forEach(b => b.classList.toggle("on", m ? b.hasAttribute("data-viewnav") : true));
+  if (!m) return show("choose");
+  const p = m[1] && entries.find(e => e.id === +m[1]);
+  if (p) { renderPerson(p); show("person"); } else { renderList(); show("list"); }
+}
+addEventListener("hashchange", route);
+if (location.hash.startsWith("#view")) route();
+
+$("#today").textContent = "● " + new Date().toLocaleDateString("en-GB",{day:"numeric",month:"short",year:"numeric"});
+
+// One list per role, built once, so values survive switching.
+for (const [r, fields] of Object.entries(FIELDS)) {
+  const ol = document.createElement("ol");
+  ol.className = "rows"; ol.dataset.role = r; ol.hidden = true;
+  ol.innerHTML = fields.map(([k, label, type, ph], i) => {
+    const id = `${r}-${k}`, attrs = `id="${id}" name="${k}" placeholder="${ph}" required aria-describedby="${id}-err"`;
+    const ctl = type === "area" ? `<textarea ${attrs} rows="2"></textarea>` : `<input ${attrs} type="text" autocomplete="${k === "name" ? "name" : "off"}">`;
+    return `<li class="row" style="--i:${i}">
+      <label class="side mono" for="${id}"><span class="n zig ${CHIP[i % 4]}">${String(i+1).padStart(2,"0")}</span><span class="h">${label}</span></label>
+      <div class="field">${ctl}<span class="line"></span><span class="err" id="${id}-err">oops — this one's needed!</span></div>
+    </li>`;
+  }).join("");
+  $("#lists").append(ol);
+}
+
+const list = () => $(`.rows[data-role="${role}"]`);
+const controls = () => [...list().querySelectorAll("input,textarea")];
+const progress = () => {
+  const ctl = controls(), n = ctl.filter(c => c.value.trim()).length;
+  $("#count").textContent = n === ctl.length ? `all ${n} lines written ✓` : `${n} / ${ctl.length} lines written`;
+  $("#count").classList.toggle("full", n === ctl.length);
+};
+
+function setRole(r) {
+  role = r;
+  $$(".rows").forEach(ol => ol.hidden = ol.dataset.role !== r);
+  $("#sheetRoot").className = "sheet " + r;
+  const [title, sub] = COPY[r];
+  $("#sheetTitle").textContent = title; $("#sheetSub").textContent = sub;
+  progress();
+}
+function show(id) {
+  go(() => {
+    $$(".view").forEach(v => v.classList.toggle("on", v.id === id));
+    scrollTo(0, 0);
+  });
+}
+const open = r => { setRole(r); show("sheet"); };
+
+$$(".folder").forEach(b => b.onclick = () => open(b.dataset.role));
+$$("[data-home]").forEach(b => b.onclick = e => { e.preventDefault(); location.hash ? (location.hash = "") : show("choose"); });
+$(".btn[href='#pick']").onclick = e => { e.preventDefault(); $("#pick").scrollIntoView({behavior:"smooth"}); };
+
+$("#form").addEventListener("input", e => {
+  const row = e.target.closest(".row");
+  if (row && e.target.value.trim()) { row.classList.remove("invalid"); e.target.removeAttribute("aria-invalid"); }
+  progress();
+});
+
+$("#form").onsubmit = e => {
+  e.preventDefault();
+  const btn = $(".submit");
+  if (btn.classList.contains("loading")) return;
+  const ctl = controls(), empty = ctl.filter(c => !c.value.trim());
+  ctl.forEach(c => {
+    const row = c.closest(".row"), bad = empty.includes(c);
+    row.classList.toggle("invalid", bad); c.toggleAttribute("aria-invalid", bad);
+    row.classList.remove("flash"); if (bad) { void row.offsetWidth; row.classList.add("flash"); }
+  });
+  if (empty.length) return empty[0].focus();
+
+  btn.classList.add("loading"); $("#submitLabel").textContent = "Signing…";
+  // Design mock: this timeout stands in for the Supabase insert.
+  setTimeout(() => {
+    const data = Object.fromEntries(ctl.map(c => [c.name, c.value.trim()]));
+    $("#doneName").textContent = data.name.replace(/\.$/, "");
+    const id = Math.max(...entries.map(e => e.id)) + 1;
+    entries.unshift({ id, role, created_at: new Date().toISOString(), ...data, ...(role === "faculty" && { role_title: data.role }) });
+    $("#entryNo").textContent = no(id);
+    $("#receipt").innerHTML = FIELDS[role].map(([k, label]) => `<div><dt class="mono">${label}</dt><dd>${esc(data[k])}</dd></div>`).join("");
+    btn.classList.remove("loading"); $("#submitLabel").textContent = "Sign the register";
+    show("done");
+  }, 1400);
+};
+
+$("[data-again]").onclick = () => {
+  $("#form").reset(); $$(".row").forEach(r => r.classList.remove("invalid"));
+  show("choose");
+};
+</script>
+</body>
+</html>
